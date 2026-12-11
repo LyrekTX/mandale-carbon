@@ -2,14 +2,10 @@ services:
   - type: web
     name: mandale-carbon
     runtime: docker
-    plan: standard
+    plan: free
     region: oregon
     dockerfilePath: ./Dockerfile
     healthCheckPath: /actuator/health
-    disk:
-      name: fotos-productos
-      mountPath: /app/uploads
-      sizeGB: 1
     envVars:
       - key: PORT
         value: "10000"
