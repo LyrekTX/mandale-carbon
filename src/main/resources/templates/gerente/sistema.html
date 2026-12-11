@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/ui :: head('Sistema y respaldos')}"></head>
+<body>
+<div class="shell">
+  <aside th:replace="~{fragments/ui :: sidebar('Sistema y respaldos')}"></aside>
+  <section>
+    <header class="topbar"><h1>Sistema y respaldos</h1><a class="btn btn-sm" th:href="@{/gerente}">Volver al dashboard</a></header>
+    <main class="content stack">
+      <div class="panel stack-sm">
+        <h2>Estado actual</h2>
+        <div class="grid-3">
+          <article class="kpi"><small>APLICACIÓN</small><strong th:text="${estadoSistema.aplicacion}">EN LÍNEA</strong><span>Servicio web en ejecución</span></article>
+          <article class="kpi"><small>BASE DE DATOS</small><strong th:text="${estadoSistema.baseDatos}" th:style="${estadoSistema.baseDisponible} ? 'color:#36c98f' : 'color:#f87171'">CONECTADA</strong><span>Conexión SQL Server</span></article>
+          <article class="kpi"><small>TIEMPO ACTIVA</small><strong th:text="${estadoSistema.tiempoActivo}">0 h 0 min</strong><span>Desde el último inicio</span></article>
+        </div>
+      </div>
+      <div class="two-col">
+        <article class="panel stack-sm"><h2>Rendimiento del servidor</h2><div class="item-total"><span>Memoria JVM utilizada</span><strong th:text="${estadoSistema.memoria}">0 MB</strong></div><div class="item-total"><span>Procesadores disponibles</span><strong th:text="${estadoSistema.nucleos}">0</strong></div><p class="muted">El estado de salud detallado se protege dentro de este panel de gerencia.</p></article>
+        <article class="panel stack-sm"><h2>Respaldo de la base</h2><p>Programación diaria: <strong>02:00</strong> (hora del servidor).</p><div class="item-total"><span>Último resultado</span><strong th:text="${estadoSistema.estadoRespaldo}">PENDIENTE</strong></div><small class="muted" th:text="${estadoSistema.ultimoRespaldo}">Aún no se ha generado un respaldo.</small>
+          <form method="post" th:action="@{/gerente/sistema/respaldar}"><button class="btn btn-primary" type="submit">Crear respaldo ahora</button></form>
+          <p class="note" th:if="${resultadoRespaldo != null}" th:text="${resultadoRespaldo}"></p>
+        </article>
+      </div>
+      <div class="panel stack-sm"><h2>Registros operativos</h2><p>La aplicación registra eventos de acceso del personal, errores de base de datos y el resultado de los respaldos con niveles INFO, WARN y ERROR. Los registros se envían a la salida estándar para que Docker pueda recogerlos.</p><a th:href="@{/actuator/health}" target="_blank" rel="noopener">Comprobación básica de salud</a></div>
+    </main>
+  </section>
+</div>
+</body>
+</html>

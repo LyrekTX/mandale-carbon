@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
   <link rel="stylesheet" th:href="@{/css/wireframe.css}">
+  <link rel="stylesheet" th:href="@{/css/presentacion-inicio.css}">
   <script>
     (function () {
       const saved = localStorage.getItem('mandale-carbon-theme');
@@ -34,13 +35,14 @@
 <!-- Cliente: cabecera del sitio. En celular la navegación pasa a la barra inferior -->
 <header class="sitehead" th:fragment="sitehead(activo)">
   <div class="in">
-    <a class="logo" th:href="@{/}">Mandale Carbón</a>
+    <a class="logo" th:href="@{/}"><img class="logo-mark" th:src="@{/images/logo-mark.svg}" alt=""><span>Mándale Carbón</span></a>
     <nav class="sitenav" aria-label="Principal">
       <a th:href="@{/}" th:classappend="${activo == 'Inicio'} ? 'on'">Inicio</a>
       <a th:href="@{/carta}" th:classappend="${activo == 'Carta'} ? 'on'">Carta</a>
       <a th:href="@{/reservas}" th:classappend="${activo == 'Reservas'} ? 'on'">Reservas</a>
-      <a th:href="@{/cuenta/pedidos}" th:classappend="${activo == 'Pedidos'} ? 'on'">Pedidos</a>
-      <a th:href="@{/cuenta}" th:classappend="${activo == 'Cuenta'} ? 'on'">Cuenta</a>
+      <a th:if="${session.clienteId == null}" th:href="@{/login}">Ingresar</a>
+      <a th:unless="${session.clienteId == null}" th:href="@{/cuenta}" th:classappend="${activo == 'Cuenta'} ? 'on'">Mi cuenta</a>
+      <a th:href="@{/acceso}">Personal</a>
     </nav>
     <button class="btn btn-sm theme-toggle" type="button" onclick="toggleMcTheme()" aria-label="Cambiar tema"><span data-theme-icon>☀</span><span data-theme-label>Modo claro</span></button>
     <a class="btn btn-primary btn-sm cartbtn" th:href="@{/carrito}">Carrito <span class="badge" style="background:#1a0d06;color:var(--ember)" th:text="${carritoCantidad}">0</span></a>
@@ -49,7 +51,7 @@
 
 <footer class="sitefoot" th:fragment="sitefoot">
   <div class="in">
-    <div><a class="logo" th:href="@{/}">Mandale Carbón</a><p class="muted" style="margin-top:8px">Parrillas al carbón en Chiclayo.</p></div>
+    <div><a class="logo" th:href="@{/}"><img class="logo-mark" th:src="@{/images/logo-mark.svg}" alt=""><span>Mándale Carbón</span></a><p class="muted" style="margin-top:8px">Parrillas al carbón en Chiclayo.</p></div>
     <div><h3>Local</h3><small>Av. Balta 1240, Chiclayo<br>Todos los días · 12:00 a 11:00 p. m.</small></div>
     <div><h3>Contacto</h3><small>987 654 321<br>hola@mandalecarbon.pe</small><br><small><a th:href="@{/acceso}" style="text-decoration:underline">Acceso del personal</a></small></div>
   </div>
@@ -73,17 +75,17 @@
 
 <!-- Paneles: barra lateral. Usa "portal" y "menu" del controlador -->
 <aside class="side" th:fragment="sidebar(activo)">
-  <a class="logo" th:href="@{/}">Mandale Carbón</a>
+  <a class="logo" th:href="@{/}"><img class="logo-mark" th:src="@{/images/logo-mark.svg}" alt=""><span>Mándale Carbón</span></a>
   <button class="btn btn-sm theme-toggle" type="button" onclick="toggleMcTheme()" aria-label="Cambiar tema"><span data-theme-icon>☀</span><span data-theme-label>Modo claro</span></button>
   <small class="muted" th:text="${portal}">PORTAL</small>
   <nav>
     <a th:each="m : ${menu}" th:href="@{${m.url()}}" th:text="${m.etiqueta()}"
        th:classappend="${m.etiqueta() == activo} ? 'on'">Opción</a>
-    <a class="salir" th:href="@{/salir}">Salir</a>
+    <form method="post" th:action="@{/salir}"><button class="salir" type="submit">Salir</button></form>
   </nav>
   <div class="turno"><small th:text="${session.rolEtiqueta} ?: 'Turno actual'">Turno actual</small><br>
     <strong th:text="${session.nombre} ?: 'Usuario del sistema'">Usuario del sistema</strong>
-    <div class="stack-sm" style="margin-top:10px"><a class="btn btn-sm btn-block" th:href="@{/}">Ver sitio del cliente</a><a class="btn btn-sm btn-block" th:href="@{/salir}">Cerrar sesión</a></div></div>
+    <div class="stack-sm" style="margin-top:10px"><a class="btn btn-sm btn-block" th:href="@{/}">Ver sitio del cliente</a><form method="post" th:action="@{/salir}"><button class="btn btn-sm btn-block" type="submit">Cerrar sesión</button></form></div></div>
 </aside>
 
 <!-- Estado operativo y estado de pago: SIEMPRE independientes -->
@@ -97,7 +99,7 @@
 <!-- Tarjeta de plato -->
 <article class="plato" th:fragment="platoCard(p)">
   <a th:if="${p.estado() == 'DISPONIBLE'}" th:href="@{/producto/{id}(id=${p.id()})}" style="color:inherit;text-decoration:none">
-    <div class="ph"><span>Foto</span></div>
+    <div class="plato-img"><img th:src="${p.imagen()}" th:alt="${p.nombre()}" loading="lazy"></div>
     <div class="plato-body">
       <strong th:text="${p.nombre()}">Plato</strong>
       <small th:text="${p.detalle()}">Detalle</small>
@@ -105,7 +107,7 @@
     </div>
   </a>
   <div th:unless="${p.estado() == 'DISPONIBLE'}">
-    <div class="ph"><span>Foto</span></div>
+    <div class="plato-img"><img th:src="${p.imagen()}" th:alt="${p.nombre()}" loading="lazy"></div>
     <div class="plato-body"><strong th:text="${p.nombre()}">Plato</strong><small th:text="${p.detalle()}">Detalle</small><span class="precio" th:text="${p.precio()}">S/ 0.00</span><small>No disponible</small></div>
   </div>
   <form th:if="${p.estado() == 'DISPONIBLE'}" method="post" th:action="@{/carrito/agregar}" style="padding:0 16px 16px">

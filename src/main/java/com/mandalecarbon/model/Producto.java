@@ -34,6 +34,8 @@ public class Producto {
     @Pattern(regexp = "DISPONIBLE|AGOTADO|PAUSADO")
     @Column(nullable = false, length = 12)
     private String estado = "DISPONIBLE";
+    @Column(name = "imagen_url", length = 255)
+    private String imagenUrl;
 
     public Producto() {
     }
@@ -92,5 +94,13 @@ public class Producto {
 
     public void setEstado(String estado) {
         this.estado = estado;
+    }
+
+    public String getImagenUrl() {
+        return imagenUrl;
+    }
+
+    public void setImagenUrl(String imagenUrl) {
+        this.imagenUrl = imagenUrl;
     }
 }

@@ -8,13 +8,16 @@
   <section>
     <header class="topbar"><h1>Tablero de comandas</h1><span class="row"><span class="tag">Autoactualización: 30 s</span><a class="btn btn-sm" th:href="@{/cocina(estado=${estadoFiltro})}">Actualizar</a></span></header>
     <main class="content">
-      <div class="chips">
+      <section class="kitchen-nav-panel" aria-label="Secciones del tablero">
+        <h2>Secciones</h2>
+        <nav class="kitchen-filters">
         <a class="chip" th:href="@{/cocina}" th:classappend="${estadoFiltro == ''} ? 'on'">Todas</a>
         <a class="chip" th:href="@{/cocina(estado='Por aceptar')}" th:classappend="${estadoFiltro == 'Por aceptar'} ? 'on'">Por aceptar</a>
         <a class="chip" th:href="@{/cocina(estado='En preparación')}" th:classappend="${estadoFiltro == 'En preparación'} ? 'on'">En preparación</a>
         <a class="chip" th:href="@{/cocina(estado='Listos')}" th:classappend="${estadoFiltro == 'Listos'} ? 'on'">Listos</a>
         <a class="chip" th:href="@{/cocina/historial}">Historial</a>
-      </div>
+        </nav>
+      </section>
       <div class="kanban">
         <section class="columna" th:each="col : ${columnas}">
           <h2><span th:text="${col.titulo()}">Estado</span><span class="tag dark" th:text="${#lists.size(col.comandas())}">0</span></h2>

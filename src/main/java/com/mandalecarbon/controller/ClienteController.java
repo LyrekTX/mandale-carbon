@@ -32,7 +32,8 @@ public class ClienteController {
 
     @GetMapping("/")
     String inicio(Model m) {
-        m.addAttribute("platos", restaurante.productosDisponibles().stream().limit(3).toList());
+        m.addAttribute("platos", restaurante.productosDisponibles());
+        m.addAttribute("categorias", restaurante.categoriasProductos());
         return "cliente/inicio";
     }
 
@@ -262,8 +263,10 @@ public class ClienteController {
 
     // ---- Reservas ----
     @GetMapping("/reservas")
-    String reservas(Model m) {
+    String reservas(HttpSession sesion, Model m) {
         m.addAttribute("fechaMinima", java.time.LocalDate.now().toString());
+        m.addAttribute("nombreReserva", sesion.getAttribute("clienteNombre"));
+        m.addAttribute("telefonoReserva", sesion.getAttribute("clienteTelefono"));
         return "cliente/reservar";
     }
 
@@ -274,14 +277,15 @@ public class ClienteController {
                         @RequestParam @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.TIME) java.time.LocalTime hora,
                         @RequestParam Integer personas,
                         @RequestParam(required = false) String nota,
-                        RedirectAttributes flash) {
+                        HttpSession sesion, RedirectAttributes flash) {
         java.time.LocalDateTime fechaHora = fecha.atTime(hora);
         if (nombre == null || nombre.isBlank() || personas < 1 || personas > 20
                 || !fechaHora.isAfter(java.time.LocalDateTime.now())) {
             flash.addFlashAttribute("errorReserva", "Completa tus datos y elige una fecha y hora futuras (hasta 20 personas).");
             return "redirect:/reservas";
         }
-        Integer id = restaurante.crearReserva(nombre.trim(), telefono, fechaHora, personas, nota);
+        Integer clienteId = (Integer) sesion.getAttribute("clienteId");
+        Integer id = restaurante.crearReserva(nombre.trim(), telefono, fechaHora, personas, nota, clienteId);
         return "redirect:/reservas/confirmada?id=" + id;
     }
 
@@ -300,21 +304,15 @@ public class ClienteController {
 
     @GetMapping("/cuenta")
     String cuenta(HttpSession sesion, Model m) {
-        m.addAttribute("clienteId", sesion.getAttribute("clienteId"));
+        Integer clienteId = (Integer) sesion.getAttribute("clienteId");
+        m.addAttribute("clienteId", clienteId);
         m.addAttribute("clienteNombre", sesion.getAttribute("clienteNombre"));
         m.addAttribute("clienteCorreo", sesion.getAttribute("clienteCorreo"));
+        m.addAttribute("pedidos", clienteId == null ? List.of() : restaurante.pedidosCliente(clienteId));
+        m.addAttribute("reservas", clienteId == null ? List.of() : restaurante.reservasCliente(clienteId));
         return "cliente/cuenta";
     }
 
     @GetMapping("/cuenta/pedidos")
-    String historial(HttpSession sesion, Model m) {
-        @SuppressWarnings("unchecked")
-        List<String> codigos = (List<String>) sesion.getAttribute("misPedidos");
-        Integer clienteId = (Integer) sesion.getAttribute("clienteId");
-        List<com.mandalecarbon.model.Datos.Pedido> pedidos = clienteId != null
-                ? restaurante.pedidosCliente(clienteId)
-                : codigos == null ? List.of() : codigos.stream().map(restaurante::pedido).toList();
-        m.addAttribute("pedidos", pedidos);
-        return "cliente/historial";
-    }
+    String historial() { return "redirect:/cuenta"; }
 }

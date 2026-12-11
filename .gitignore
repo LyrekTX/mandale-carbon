@@ -1,8 +1,13 @@
 target/
 .env
 .env.*
-!.env.example
+.env.example
 *.log
+backups/*.bak
+uploads/**
+/.github/modernize/
+database/02_cargar_datos_demo.sql
+database/azure/02_datos_demo.sql
 .idea/
 .vscode/
 *.iml

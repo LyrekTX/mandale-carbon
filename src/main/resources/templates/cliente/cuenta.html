@@ -3,18 +3,43 @@
 <head th:replace="~{fragments/ui :: head('Mi cuenta')}"></head>
 <body>
 <header th:replace="~{fragments/ui :: sitehead('Cuenta')}"></header>
-<main class="container ">
-  <div class="pagehead"><h1>Mi cuenta</h1></div>
-  <div class="panel stack" th:if="${clienteId != null}">
-    <h2 th:text="|Hola, ${clienteNombre}|">Hola</h2>
-    <p class="muted" th:text="${clienteCorreo}">correo@ejemplo.com</p>
-    <div class="row"><a class="btn btn-primary" th:href="@{/cuenta/pedidos}">Ver mis pedidos</a><a class="btn" th:href="@{/carta}">Ver la carta</a></div>
+<main class="container account-page">
+  <div class="pagehead"><div><small>MI ESPACIO</small><h1>Mi cuenta</h1></div></div>
+  <section class="panel stack account-welcome" th:if="${clienteId != null}">
+    <div><h2 th:text="|Hola, ${clienteNombre}|">Hola</h2><p class="muted" th:text="${clienteCorreo}">correo@ejemplo.com</p></div>
+    <div class="account-actions"><a class="btn btn-primary" th:href="@{/carta}">Hacer un pedido</a><a class="btn" th:href="@{/reservas}">Reservar una mesa</a></div>
     <form method="post" th:action="@{/salir-cliente}"><button class="btn" type="submit">Cerrar sesión</button></form>
-  </div>
-  <div class="panel stack" th:if="${clienteId == null}">
+  </section>
+  <section class="panel stack" th:if="${clienteId == null}">
     <h2>Estás navegando como invitado</h2>
-    <p class="muted">Puedes pedir sin registrarte o crear una cuenta para consultar tus pedidos asociados.</p>
-    <div class="row"><a class="btn btn-primary" th:href="@{/registro}">Crear cuenta</a><a class="btn" th:href="@{/login}">Iniciar sesión</a><a class="btn" th:href="@{/carta}">Ver la carta</a></div>
+    <p class="muted">Inicia sesión para ver tus pedidos y reservas en este espacio.</p>
+    <div class="account-actions"><a class="btn btn-primary" th:href="@{/login}">Iniciar sesión</a><a class="btn" th:href="@{/registro}">Crear cuenta</a><a class="btn" th:href="@{/carta}">Ver la carta</a></div>
+  </section>
+
+  <div class="account-sections" th:if="${clienteId != null}">
+    <section class="panel account-section">
+      <div class="account-section-head"><div><small>ACTIVIDAD</small><h2>Mis pedidos</h2></div></div>
+      <p class="account-empty" th:if="${#lists.isEmpty(pedidos)}">Aún no tienes pedidos asociados. <a th:href="@{/carta}">Explora la carta</a>.</p>
+      <div class="account-list" th:unless="${#lists.isEmpty(pedidos)}">
+        <article class="account-entry" th:each="p : ${pedidos}">
+          <div class="between"><strong th:text="|Pedido ${p.codigo()}|">Pedido MC-0001</strong><span class="precio" th:text="${p.total()}">S/ 0.00</span></div>
+          <small th:text="${p.hora() + ' · ' + p.canal()}">Fecha y modalidad</small>
+          <div th:replace="~{fragments/ui :: estados(${p.estadoOp()},${p.estadoPago()})}"></div>
+          <a class="account-entry-link" th:if="${p.estadoOp() != 'Entregado' and p.estadoOp() != 'Cancelado'}" th:href="@{/seguimiento/{token}(token=${p.codigo()})}">Seguir pedido →</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel account-section">
+      <div class="between account-section-head"><div><small>EN EL LOCAL</small><h2>Mis reservas</h2></div><a class="btn btn-sm" th:href="@{/reservas}">Nueva reserva</a></div>
+      <p class="account-empty" th:if="${#lists.isEmpty(reservas)}">No tienes reservas registradas todavía.</p>
+      <div class="account-list" th:unless="${#lists.isEmpty(reservas)}">
+        <article class="account-entry" th:each="r : ${reservas}">
+          <div class="between"><strong th:text="|Reserva ${r.codigo()}|">Reserva RS-0001</strong><span class="tag" th:text="${r.estado()}">Confirmada</span></div>
+          <small th:text="${r.fechaHora() + ' · ' + r.personas() + ' personas'}">Fecha y personas</small>
+        </article>
+      </div>
+    </section>
   </div>
 </main>
 <footer th:replace="~{fragments/ui :: sitefoot}"></footer>

@@ -18,8 +18,8 @@ public class UsuarioInicial {
         return args -> {
             if (email.isBlank() || clave.isBlank() || usuarios.existsByCorreo(email))
                 return;
-            if (clave.length() < 10)
-                throw new IllegalStateException("MC_ADMIN_PASSWORD debe tener al menos 10 caracteres");
+            if (clave.length() < 6)
+                throw new IllegalStateException("MC_ADMIN_PASSWORD debe tener al menos 6 caracteres");
             RolEntidad rol = roles.findByNombre("GERENTE").orElseThrow(
                     () -> new IllegalStateException("Ejecuta primero el script SQL para crear el rol GERENTE"));
             Usuario u = new Usuario();

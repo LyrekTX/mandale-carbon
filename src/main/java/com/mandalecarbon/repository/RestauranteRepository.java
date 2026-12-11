@@ -30,7 +30,8 @@ public class RestauranteRepository {
     private static final RowMapper<Plato> PLATO = (rs, n) -> new Plato(
             Integer.toString(rs.getInt("id_producto")), rs.getString("nombre"),
             rs.getString("descripcion") == null ? "" : rs.getString("descripcion"),
-            "S/ " + rs.getBigDecimal("precio").toPlainString(), rs.getString("estado"));
+            "S/ " + rs.getBigDecimal("precio").toPlainString(), rs.getString("estado"),
+            rs.getString("categoria"), imagenProducto(rs.getString("categoria"), rs.getString("nombre"), rs.getString("imagen_url")));
     private static final RowMapper<Pedido> PEDIDO = (rs, n) -> new Pedido(
             "MC-%04d".formatted(rs.getInt("id_pedido")), rs.getString("canal"),
             rs.getString("cliente_nombre"), rs.getString("estado"), rs.getString("estado_pago"),
@@ -42,11 +43,11 @@ public class RestauranteRepository {
             rs.getInt("cantidad_personas"), rs.getString("estado"));
 
     public List<Plato> productosDisponibles() {
-        return db.query("SELECT id_producto,nombre,descripcion,precio,estado FROM producto WHERE estado='DISPONIBLE' ORDER BY nombre", PLATO);
+        return db.query("SELECT p.id_producto,p.nombre,p.descripcion,p.precio,p.estado,p.imagen_url,c.nombre AS categoria FROM dbo.producto p JOIN dbo.categoria_producto c ON c.id_categoria=p.id_categoria WHERE p.estado='DISPONIBLE' ORDER BY p.nombre", PLATO);
     }
 
     public List<Plato> buscarProductosPublicos(String q, String categoria, String rango, boolean soloDisponibles) {
-        StringBuilder sql = new StringBuilder("SELECT p.id_producto,p.nombre,p.descripcion,p.precio,p.estado FROM dbo.producto p JOIN dbo.categoria_producto c ON c.id_categoria=p.id_categoria WHERE 1=1");
+        StringBuilder sql = new StringBuilder("SELECT p.id_producto,p.nombre,p.descripcion,p.precio,p.estado,p.imagen_url,c.nombre AS categoria FROM dbo.producto p JOIN dbo.categoria_producto c ON c.id_categoria=p.id_categoria WHERE 1=1");
         List<Object> parametros = new ArrayList<>();
         if (soloDisponibles) sql.append(" AND p.estado='DISPONIBLE'");
         if (q != null && !q.isBlank()) {
@@ -74,8 +75,31 @@ public class RestauranteRepository {
     }
 
     public Plato producto(String id) {
-        return db.query("SELECT id_producto,nombre,descripcion,precio,estado FROM producto WHERE id_producto=? AND estado='DISPONIBLE'", PLATO, Integer.parseInt(id))
+        return db.query("SELECT p.id_producto,p.nombre,p.descripcion,p.precio,p.estado,p.imagen_url,c.nombre AS categoria FROM dbo.producto p JOIN dbo.categoria_producto c ON c.id_categoria=p.id_categoria WHERE p.id_producto=? AND p.estado='DISPONIBLE'", PLATO, Integer.parseInt(id))
                 .stream().findFirst().orElseThrow(() -> new IllegalArgumentException("Producto no encontrado"));
+    }
+
+    private static String imagenProducto(String categoria, String nombreProducto, String imagenGuardada) {
+        if (imagenGuardada != null && !imagenGuardada.isBlank()) return imagenGuardada;
+        String nombre = java.text.Normalizer.normalize(categoria == null ? "" : categoria,
+                java.text.Normalizer.Form.NFD).replaceAll("\\p{M}+", "").toLowerCase(java.util.Locale.ROOT);
+        String producto = java.text.Normalizer.normalize(nombreProducto == null ? "" : nombreProducto,
+                java.text.Normalizer.Form.NFD).replaceAll("\\p{M}+", "").toLowerCase(java.util.Locale.ROOT);
+        if (producto.contains("costilla")) return "/images/costillas.jpg";
+        if (producto.contains("anticucho")) return "/images/anticuchos.jpg";
+        if (producto.contains("chorizo")) return "/images/chorizo.jpg";
+        if (producto.contains("pollo")) return "/images/pollo.jpg";
+        if (producto.contains("combo familiar")) return "/images/combo-familiar.jpg";
+        if (producto.contains("combo")) return "/images/combo-personal.jpg";
+        if (producto.contains("chicha morada")) return "/images/chicha-morada.jpg";
+        if (producto.contains("limonada")) return "/images/limonada.jpg";
+        if (producto.contains("papas fritas")) return "/images/papas-fritas.jpg";
+        if (producto.contains("ensalada")) return "/images/ensalada.jpg";
+        if (producto.contains("parrilla")) return "/images/parrilla.jpg";
+        if (nombre.contains("bebida")) return "/images/chicha-morada.jpg";
+        if (nombre.contains("acompan")) return "/images/ensalada.jpg";
+        if (nombre.contains("combo")) return "/images/combo-familiar.jpg";
+        return "/images/parrilla.jpg";
     }
 
     public List<Pedido> pedidosRecientes() { return db.query(selectPedido() + " ORDER BY p.fecha_hora DESC", PEDIDO); }
@@ -161,6 +185,14 @@ public class RestauranteRepository {
                 """, RESERVA);
     }
 
+    public List<Reserva> reservasCliente(Integer clienteId) {
+        return db.query("""
+                SELECT r.id_reserva,r.fecha_hora,r.cantidad_personas,r.estado,c.nombre cliente_nombre
+                FROM dbo.reserva r JOIN dbo.cliente c ON c.id_cliente=r.id_cliente
+                WHERE r.id_cliente=? ORDER BY r.fecha_hora DESC
+                """, RESERVA, clienteId);
+    }
+
     public Reserva reserva(Integer id) {
         return db.query("""
                 SELECT r.id_reserva,r.fecha_hora,r.cantidad_personas,r.estado,c.nombre cliente_nombre
@@ -172,9 +204,10 @@ public class RestauranteRepository {
 
     @Transactional
     public Integer crearReserva(String nombre, String telefono, LocalDateTime fechaHora,
-                                Integer personas, String observacion) {
-        Integer idCliente = db.queryForObject("INSERT INTO dbo.cliente(nombre,telefono) OUTPUT INSERTED.id_cliente VALUES(?,?)",
-                Integer.class, nombre.trim(), telefono);
+                                Integer personas, String observacion, Integer clienteRegistradoId) {
+        Integer idCliente = clienteRegistradoId != null ? clienteRegistradoId
+                : db.queryForObject("INSERT INTO dbo.cliente(nombre,telefono) OUTPUT INSERTED.id_cliente VALUES(?,?)",
+                        Integer.class, nombre.trim(), telefono);
         return db.queryForObject("""
                 INSERT INTO dbo.reserva(id_cliente,fecha_hora,cantidad_personas,observacion)
                 OUTPUT INSERTED.id_reserva VALUES(?,?,?,?)

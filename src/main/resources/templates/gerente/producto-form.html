@@ -7,7 +7,7 @@
   <section>
     <header class="topbar"><h1 th:text="${modo}">Producto</h1><a class="btn btn-sm" th:href="@{/gerente/productos}">‹ Volver a productos</a></header>
     <main class="content">
-      <form class="two-col" method="post" th:action="@{/gerente/productos/guardar}" th:object="${producto}">
+      <form class="two-col" method="post" enctype="multipart/form-data" th:action="@{/gerente/productos/guardar}" th:object="${producto}">
         <input type="hidden" th:field="*{id}">
         <div class="stack">
           <div class="panel stack">
@@ -23,7 +23,13 @@
           <div class="note">La disponibilidad del producto se controla en catálogo; el inventario avanzado queda fuera del alcance de este avance.</div>
         </div>
         <aside class="stack">
-          <div class="panel stack"><h2>Foto</h2><div class="ph lg txt">FOTO DEL PRODUCTO</div></div>
+          <div class="panel stack">
+            <h2>Foto del producto</h2>
+            <div class="upload-preview"><img id="imagen-preview" th:src="${producto.imagenUrl}" th:style="${producto.imagenUrl == null or #strings.isEmpty(producto.imagenUrl)} ? 'display:none' : ''" alt="Vista previa del producto"></div>
+            <div class="ph lg txt" id="imagen-placeholder" th:if="${producto.imagenUrl == null or #strings.isEmpty(producto.imagenUrl)}">La foto aparecerá aquí</div>
+            <label class="field"><span>Subir una imagen (opcional)</span><input id="imagen-producto" type="file" name="imagen" accept="image/jpeg,image/png" onchange="previsualizarImagenProducto(this)"><small>JPG o PNG · máximo 5 MB. Si no eliges otra, se conserva la foto actual.</small></label>
+            <p class="error" th:if="${errorImagen != null}" th:text="${errorImagen}"></p>
+          </div>
           <div class="panel stack"><h2>Disponibilidad</h2>
             <label class="field"><span>Estado</span><select th:field="*{estado}"><option value="DISPONIBLE">Disponible</option><option value="AGOTADO">Agotado</option><option value="PAUSADO">Pausado</option></select></label>
           </div>
@@ -34,5 +40,16 @@
     </main>
   </section>
 </div>
+<script>
+  function previsualizarImagenProducto(input) {
+    const archivo = input.files && input.files[0];
+    if (!archivo) return;
+    const vista = document.getElementById('imagen-preview');
+    vista.src = URL.createObjectURL(archivo);
+    vista.style.display = 'block';
+    const marcador = document.getElementById('imagen-placeholder');
+    if (marcador) marcador.style.display = 'none';
+  }
+</script>
 </body>
 </html>

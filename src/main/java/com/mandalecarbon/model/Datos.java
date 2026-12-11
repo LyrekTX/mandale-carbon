@@ -10,9 +10,13 @@ public final class Datos {
     public record Item(String etiqueta, String url) {}
     public record Kpi(String etiqueta, String valor, String nota) {}
     public record Campo(String etiqueta, String valor) {}
-    public record Plato(String id, String nombre, String detalle, String precio, String estado) {
+    public record Plato(String id, String nombre, String detalle, String precio, String estado,
+                        String categoria, String imagen) {
+        public Plato(String id, String nombre, String detalle, String precio, String estado) {
+            this(id, nombre, detalle, precio, estado, "", "/images/parrilla.jpg");
+        }
         public Plato(String id, String nombre, String detalle, String precio) {
-            this(id, nombre, detalle, precio, "DISPONIBLE");
+            this(id, nombre, detalle, precio, "DISPONIBLE", "", "/images/parrilla.jpg");
         }
     }
     public record LineaCarrito(Integer productoId, String nombre, Integer cantidad,

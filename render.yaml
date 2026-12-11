@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: mandale-carbon
+    runtime: docker
+    plan: standard
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /actuator/health
+    disk:
+      name: fotos-productos
+      mountPath: /app/uploads
+      sizeGB: 1
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: MC_DB_URL
+        sync: false
+      - key: MC_DB_USER
+        sync: false
+      - key: MC_DB_PASSWORD
+        sync: false
+      - key: MC_ADMIN_EMAIL
+        sync: false
+      - key: MC_ADMIN_PASSWORD
+        sync: false
+      - key: MC_UPLOAD_DIRECTORY
+        value: /app/uploads/productos
+      - key: MC_BACKUP_DIR
+        value: /app/backups
+      - key: MC_BACKUP_CRON
+        value: "-"

@@ -82,6 +82,7 @@ CREATE TABLE dbo.producto (
   stock_disponible INT NOT NULL DEFAULT 0 CHECK (stock_disponible >= 0),
   id_categoria INT NOT NULL REFERENCES dbo.categoria_producto(id_categoria),
   estado VARCHAR(12) NOT NULL DEFAULT 'DISPONIBLE' CHECK (estado IN ('DISPONIBLE','AGOTADO','PAUSADO')),
+  imagen_url VARCHAR(255) NULL,
   fecha_creacion DATETIME2 NOT NULL DEFAULT SYSDATETIME()
 );
 GO
@@ -183,23 +184,6 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='ix_detalle_pedido' AND obje
   CREATE INDEX ix_detalle_pedido ON dbo.detalle_pedido(id_pedido);
 GO
 
-IF NOT EXISTS (SELECT 1 FROM dbo.rol)
-  INSERT dbo.rol(nombre,descripcion) VALUES ('GERENTE','Administracion'),('MESERO','Atencion en salon'),('COCINA','Preparacion'),('CAJERO','Cobros'),('REPARTIDOR','Entrega');
-IF NOT EXISTS (SELECT 1 FROM dbo.usuario)
-  INSERT dbo.usuario(nombre,apellido,correo,password_hash,id_rol)
-  SELECT 'Usuario de sistema','Inicial','sistema@mandalecarbon.local',REPLICATE('0',64),id_rol FROM dbo.rol WHERE nombre='GERENTE';
-IF NOT EXISTS (SELECT 1 FROM dbo.categoria_producto)
-  INSERT dbo.categoria_producto(nombre) VALUES ('Parrillas'),('Combos'),('Bebidas'),('Acompanamientos');
-IF NOT EXISTS (SELECT 1 FROM dbo.producto)
-  INSERT dbo.producto(nombre,descripcion,precio,stock_disponible,id_categoria)
-  SELECT x.nombre,x.descripcion,x.precio,100,c.id_categoria FROM (VALUES
-    ('Parrilla clasica','Carne, pollo y chorizo',34.90,'Parrillas'),
-    ('Costillas al carbon','Con papa y ensalada',39.90,'Parrillas'),
-    ('Combo familiar','Para cuatro personas',89.90,'Combos'),
-    ('Pollo a la brasa','Cuarto con papas',29.90,'Parrillas'),
-    ('Papas fritas','Porcion mediana',6.00,'Acompanamientos'),
-    ('Chicha morada','Vaso 500 ml',6.00,'Bebidas')) x(nombre,descripcion,precio,categoria)
-  JOIN dbo.categoria_producto c ON c.nombre=x.categoria;
-IF NOT EXISTS (SELECT 1 FROM dbo.mesa)
-  INSERT dbo.mesa(numero_mesa,capacidad) VALUES (1,4),(2,4),(3,4),(4,8),(5,2),(6,6),(7,6),(8,4);
-GO
+-- Este archivo define únicamente la base de datos y su estructura.
+-- Los roles, categorías, mesas, productos y usuarios de demostración se cargan por separado con
+-- database/02_cargar_datos_demo.sql. No se insertan datos de ejemplo aquí.

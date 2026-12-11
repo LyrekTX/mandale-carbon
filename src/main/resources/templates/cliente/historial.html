@@ -5,7 +5,8 @@
 <header th:replace="~{fragments/ui :: sitehead('Pedidos')}"></header>
 <main class="container ">
   <div class="pagehead"><h1>Historial de pedidos</h1></div>
-  <p class="muted" style="margin-bottom:16px">Pedidos realizados en este navegador mientras compras como invitado.</p>
+  <p class="muted" style="margin-bottom:16px" th:if="${clienteId != null}">Pedidos asociados a tu cuenta.</p>
+  <p class="muted" style="margin-bottom:16px" th:if="${clienteId == null}">Pedidos realizados en este navegador mientras compras como invitado.</p>
   <div class="panel" th:if="${#lists.isEmpty(pedidos)}">Todavía no tienes pedidos en esta sesión. <a th:href="@{/carta}">Ver la carta</a></div>
   <div class="grid-2" th:unless="${#lists.isEmpty(pedidos)}">
     <div class="panel stack" th:each="p : ${pedidos}">

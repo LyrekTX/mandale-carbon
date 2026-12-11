@@ -14,9 +14,9 @@
       </div>
       <div class="grid-2">
         <label class="field"><span>Personas</span><input type="number" name="personas" min="1" max="20" value="2" required></label>
-        <label class="field"><span>Nombre</span><input type="text" name="nombre" maxlength="120" required></label>
+        <label class="field"><span>Nombre</span><input type="text" name="nombre" maxlength="120" th:value="${nombreReserva}" required></label>
       </div>
-      <label class="field"><span>Teléfono (opcional)</span><input type="tel" name="telefono" maxlength="20"></label>
+      <label class="field"><span>Teléfono (opcional)</span><input type="tel" name="telefono" maxlength="20" th:value="${telefonoReserva}"></label>
       <label class="field"><span>Nota (opcional)</span><textarea name="nota" maxlength="250" placeholder="Indicaciones especiales"></textarea></label>
       <button class="btn btn-primary" type="submit">Solicitar reserva</button>
     </form>

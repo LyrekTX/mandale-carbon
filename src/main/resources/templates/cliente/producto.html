@@ -3,17 +3,21 @@
 <head th:replace="~{fragments/ui :: head('Detalle del producto')}"></head>
 <body>
 <header th:replace="~{fragments/ui :: sitehead('Carta')}"></header>
-<main class="container nohead">
+<main class="container product-detail">
   <div class="split">
-    <div class="ph" style="height:440px"><span>Foto del plato</span></div>
-    <aside class="stack">
+    <figure class="product-photo">
+      <img th:src="${plato.imagen()}" th:alt="${plato.nombre()}" fetchpriority="high">
+      <figcaption th:text="${plato.nombre()}">Plato</figcaption>
+    </figure>
+    <aside class="stack product-info">
       <a class="muted" th:href="@{/carta}">‹ Volver a la carta</a>
+      <small class="product-category" th:text="${plato.categoria()}">Categoría</small>
       <h1 th:text="${plato.nombre()}">Parrilla clásica</h1>
       <span class="precio" style="font-size:34px" th:text="${plato.precio()}">S/ 34.90</span>
       <p class="muted" th:text="${plato.detalle()}">Carne, pollo y chorizo.</p>
       <form class="stack" method="post" th:action="@{/carrito/agregar}">
         <input type="hidden" name="productoId" th:value="${plato.id()}">
-        <label class="field"><span>Término de la carne</span>
+        <label class="field" th:if="${plato.categoria() == 'Parrillas'}"><span>Término de la carne (opcional)</span>
           <select name="termino">
             <option value="">Sin especificar</option>
             <option value="Medio">Medio</option>

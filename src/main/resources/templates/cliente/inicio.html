@@ -1,31 +1,26 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/ui :: head('Inicio')}"></head>
-<body>
+<head th:replace="~{fragments/ui :: head('Parrillas al carbón en Chiclayo')}"></head>
+<body class="mc-home">
 <header th:replace="~{fragments/ui :: sitehead('Inicio')}"></header>
-<main class="container nohead">
-  <section class="hero">
-    <div>
-      <h1>Parrilla al carbón, lista para ti</h1>
-      <p class="lead">Carne, pollo y chorizo a la brasa. Pide con delivery o recoge en el local, en Chiclayo.</p>
-      <div class="cta"><a class="btn btn-primary btn-lg" th:href="@{/carta}">Pedir ahora</a><a class="btn btn-lg" th:href="@{/reservas}">Reservar una mesa</a></div>
-      <ul class="facts">
-        <li><strong>30-50 min</strong><small>Delivery desde S/ 5</small></li>
-        <li><strong>20-30 min</strong><small>Recojo en local</small></li>
-        <li><strong>Av. Balta 1240</strong><small>Chiclayo</small></li>
-      </ul>
+<main>
+  <section class="mc-hero">
+    <div class="mc-hero-copy">
+      <span class="mc-tag">BRASA, SABOR Y FAMILIA</span>
+      <h1>El carbón ya está encendido.<br><em>¿Qué se te antoja?</em></h1>
+      <p>Parrillas, pollo y anticuchos preparados al momento en Chiclayo. Pide para delivery o recoge en el local.</p>
+      <div class="mc-actions"><a class="btn btn-primary btn-lg" th:href="@{/carta}">Explorar la carta <span>↗</span></a><a class="mc-link" th:href="@{/reservas}">Reservar una mesa →</a></div>
+      <div class="mc-proof"><span>🔥</span><div><b>Hecho al carbón</b><small>Recién salido de la parrilla</small></div><span class="mc-proof-sep"></span><div><b>Chiclayo</b><small>Av. Balta 1240</small></div></div>
     </div>
-    <div class="ph hero-img"><span>Foto principal · parrilla</span></div>
+    <div class="mc-hero-art"><img th:src="@{/images/parrilla.jpg}" alt="Parrillada de carnes con ensalada y pimientos" fetchpriority="high"></div>
   </section>
-  <section class="section">
-    <div class="between"><h2>Lo más pedido</h2><a th:href="@{/carta}">Ver carta completa</a></div>
-    <div class="chips" style="margin-bottom:18px"><a class="chip on" th:href="@{/carta}">Parrillas</a><a class="chip" th:href="@{/carta}">Combos</a><a class="chip" th:href="@{/carta}">Bebidas</a><a class="chip" th:href="@{/carta}">Guarniciones</a></div>
-    <div class="cards"><th:block th:each="p : ${platos}"><a th:replace="~{fragments/ui :: platoCard(${p})}"></a></th:block></div>
+  <section class="mc-categories"><div class="mc-section-head"><div><span class="mc-tag">ELIGE TU FAVORITO</span><h2>Algo rico te espera</h2></div><a th:href="@{/carta}">Ver toda la carta <span>→</span></a></div>
+    <div class="mc-cat-grid"><a th:each="cat, estado : ${categorias}" th:href="@{/carta(categoria=${cat})}" class="mc-cat"><span th:text="${estado.index % 2 == 0 ? '🥩' : '🍽️'}">🥩</span><b th:text="${cat}">Categoría</b><small>Ver productos →</small></a><p class="mc-empty" th:if="${#lists.isEmpty(categorias)}">Todavía no hay categorías registradas.</p></div>
   </section>
-  <section class="section band">
-    <div><h2>¿Vienes en grupo?</h2><p class="muted">Reserva tu mesa y te la guardamos 15 minutos.</p></div>
-    <a class="btn btn-primary btn-lg" th:href="@{/reservas}">Reservar mesa</a>
+  <section class="mc-featured"><div class="mc-section-head"><div><span class="mc-tag">DISPONIBLES HOY</span><h2>Nuestra carta</h2></div><a th:href="@{/carta}">Descubrir más <span>→</span></a></div>
+    <div class="mc-product-grid"><article class="mc-product" th:each="p : ${platos}"><a th:href="@{/producto/{id}(id=${p.id()})}" class="mc-product-img"><img th:src="${p.imagen()}" th:alt="${p.nombre()}" loading="lazy"></a><div class="mc-product-info"><small th:text="${p.categoria()}">Categoría</small><h3 th:text="${p.nombre()}">Parrilla de la casa</h3><p th:text="${p.detalle()}">Preparado con cariño y al carbón.</p><div><strong th:text="${p.precio()}">S/ 0.00</strong><a th:href="@{/producto/{id}(id=${p.id()})}" aria-label="Ver producto">＋</a></div></div></article><div class="mc-empty" th:if="${#lists.isEmpty(platos)}">Todavía no hay productos disponibles en la base de datos. <a th:href="@{/carta}">Abrir carta</a></div></div>
   </section>
+  <section class="mc-reserve"><div><span class="mc-tag">JUNTOS SABE MEJOR</span><h2>Tu mesa, tu gente,<br>una buena parrilla.</h2><p>Ven a disfrutar el sabor de la brasa. Reserva tu mesa y nosotros nos encargamos del resto.</p><a class="btn btn-primary btn-lg" th:href="@{/reservas}">Reserva aquí <span>→</span></a></div><div class="mc-reserve-emoji">🍽️</div></section>
 </main>
 <footer th:replace="~{fragments/ui :: sitefoot}"></footer>
 </body>
